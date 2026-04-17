@@ -6,6 +6,8 @@ services:
     plan: starter
     healthCheckPath: /health
     autoDeploy: true
+    dockerfilePath: ./06-lab-complete/Dockerfile
+    dockerContext: ./06-lab-complete
     
     # Environment variables
     envVars:
