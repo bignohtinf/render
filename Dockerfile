@@ -18,18 +18,16 @@ RUN pip install --no-cache-dir --user -r requirements.txt
 FROM python:3.11-slim AS runtime
 
 # Non-root user
-RUN groupadd -r agent && useradd -r -g agent -d /app agent
+RUN groupadd -r agent && useradd -r -g agent -d /home/agent agent && mkdir -p /home/agent && chown -R agent:agent /home/agent
 
 WORKDIR /app
 
-# Copy packages từ builder
-COPY --from=builder /root/.local /home/agent/.local
+# Copy packages từ builder with proper permissions
+COPY --from=builder --chown=agent:agent /root/.local /home/agent/.local
 
 # Copy application
-COPY 06-lab-complete/app/ ./app/
-COPY utils/ ./utils/
-
-RUN chown -R agent:agent /app
+COPY --chown=agent:agent 06-lab-complete/app/ ./app/
+COPY --chown=agent:agent utils/ ./utils/
 
 USER agent
 
@@ -46,4 +44,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
     "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" \
     || exit 1
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
